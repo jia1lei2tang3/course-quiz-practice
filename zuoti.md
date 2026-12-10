@@ -22,25 +22,26 @@
 ## 二、题库与产物
 
 14. 题库 JSON 结构：sheet、index、type、body、options、answer、images、explain、user_answer、subjective。填空题 answer 是字符串数组。判分代码必须兼容字符串与数组两种写法。
-15. 客观题：含正确答案+解析。解析可 AI 生成。
-16. 每个科目生成两个产物：做题练习 HTML + 题库 docx（Word 按单元分组）。
-17. 生成脚本在 D:\tjl code\yuketang-dump\。共享模板 app_template.html。
+15. 填空题判分只认当前题目的答题输入框（类 fill-ans）。禁止用 .fill-input 全局抓取。页面其他输入框（如抽题数框）会造成每题必判错。
+16. 客观题：含正确答案+解析。解析可 AI 生成。
+17. 每个科目生成两个产物：做题练习 HTML + 题库 docx（Word 按单元分组）。
+18. 生成脚本在 D:\tjl code\yuketang-dump\。共享模板 app_template.html。
 
 ## 三、代做与提交规则
 
-18. 客观题按代做流程：推断答案→提交→核对→修正。
-19. 主观题/资料题/报告不代提交。产物先给用户过目。用户自己提交。
+19. 客观题按代做流程：推断答案→提交→核对→修正。
+20. 主观题/资料题/报告不代提交。产物先给用户过目。用户自己提交。
 
 ## 四、部署
 
-20. GitHub Pages 中转站：jia1lei2tang3/course-quiz-practice。本地目录 D:\tjl code\课程题库-做题练习\。
-21. 加科目：复制应用为 科目名/index.html。首页 SUBJECTS 数组加一行。
-22. 推送 GitHub 前 unset gh-proxy 镜像规则。推完立即恢复。
-23. 版权声明：内容版权归课程方。禁止营利性使用。首页与 README 都要有。
+21. GitHub Pages 中转站：jia1lei2tang3/course-quiz-practice。本地目录 D:\tjl code\课程题库-做题练习\。
+22. 加科目：复制应用为 科目名/index.html。首页 SUBJECTS 数组加一行。
+23. 推送 GitHub 前 unset gh-proxy 镜像规则。推完立即恢复。
+24. 版权声明：内容版权归课程方。禁止营利性使用。首页与 README 都要有。
 
 ## 五、科目清单
 
-24. 通信原理 186 题。已部署。
-25. 电磁场电磁波 30 题。已部署。
-26. 数据通信与网络 362 题。已部署。
-27. 数字信号处理 55 题。题库与产物已生成（2026-12-10）。待部署到中转站。
+25. 通信原理 186 题。已部署。
+26. 电磁场电磁波 99 题。已部署。
+27. 数据通信与网络 362 题。已部署。
+28. 数字信号处理 55 题。已部署。
