@@ -21,7 +21,7 @@
 
 ## 二、题库与产物
 
-14. 题库 JSON 结构：sheet、index、type、body、options、answer、images、explain、user_answer、subjective。
+14. 题库 JSON 结构：sheet、index、type、body、options、answer、images、explain、user_answer、subjective。填空题 answer 是字符串数组。判分代码必须兼容字符串与数组两种写法。
 15. 客观题：含正确答案+解析。解析可 AI 生成。
 16. 每个科目生成两个产物：做题练习 HTML + 题库 docx（Word 按单元分组）。
 17. 生成脚本在 D:\tjl code\yuketang-dump\。共享模板 app_template.html。
