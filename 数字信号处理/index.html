@@ -792,7 +792,7 @@ function renderQuestion() {
   $('barFill').style.width = ((pos) / quiz.length * 100) + '%';
   $('qNo').textContent = '第 ' + q.index + ' 题';
   $('qType').textContent = q.type;
-  $('qBody').textContent = q.body;
+  $('qBody').innerHTML = fmtMath(escapeHtml(q.body));
   document.querySelectorAll('.q-img').forEach(el => el.remove());
   if (q.images && q.images.length) {
     for (const src of q.images) {
@@ -849,7 +849,7 @@ function renderQuestion() {
       const b = document.createElement('button');
       b.className = 'opt';
       b.dataset.key = key;
-      b.innerHTML = '<span class="opt-key">' + key + '</span>' + escapeHtml(o.text || '');
+      b.innerHTML = '<span class="opt-key">' + key + '</span>' + fmtMath(escapeHtml(o.text || ''));
       if (o.images && o.images.length) {
         for (const src of o.images) {
           b.innerHTML += '<img class="opt-img" src="' + src + '" alt="">';
@@ -882,12 +882,39 @@ function escapeHtml(s) {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
+// 数学角标统一：_x → <sub>、^{} → <sup>、Unicode 上下标 → 标签。
+// 输入必须是 escapeHtml 之后的文本。
+function fmtMath(s) {
+  const SUB = { 'ₐ': 'a', 'ₑ': 'e', 'ₒ': 'o', 'ₓ': 'x', 'ₕ': 'h', 'ₖ': 'k', 'ₗ': 'l', 'ₘ': 'm', 'ₙ': 'n', 'ₚ': 'p', 'ₛ': 's', 'ₜ': 't' };
+  const SUP = { '¹': '1', '²': '2', '³': '3', '⁺': '+', '⁻': '−', '⁼': '=', '⁽': '(', '⁾': ')', 'ⁿ': 'n' };
+  const subCh = m => {
+    const cp = m.codePointAt(0);
+    if (cp >= 0x2080 && cp <= 0x2089) return String.fromCharCode(48 + cp - 0x2080);
+    if (cp === 0x208A) return '+';
+    if (cp === 0x208B) return '−';
+    return SUB[m] || m;
+  };
+  const supCh = m => {
+    const cp = m.codePointAt(0);
+    if (cp === 0x2070) return '0';
+    if (cp >= 0x2074 && cp <= 0x2079) return String.fromCharCode(48 + cp - 0x2074);
+    return SUP[m] || m;
+  };
+  return s
+    .replace(/\^\{([^}]*)\}/g, '<sup>$1</sup>')
+    .replace(/\^([\w−])/g, '<sup>$1</sup>')
+    .replace(/_\{([^}]*)\}/g, '<sub>$1</sub>')
+    .replace(/_([\w])/g, '<sub>$1</sub>')
+    .replace(/[₀-ₜ]/g, m => '<sub>' + subCh(m) + '</sub>')
+    .replace(/[¹²³⁰-ⁿ]/g, m => '<sup>' + supCh(m) + '</sup>');
+}
+
 function showExplain(q) {
   if (!q.explain) return;
   const div = document.createElement('div');
   div.className = 'explain';
   div.id = 'explainBox';
-  div.innerHTML = '<span class="explain-label">解析</span>' + escapeHtml(q.explain).replace(/\n/g, '<br>');
+  div.innerHTML = '<span class="explain-label">解析</span>' + fmtMath(escapeHtml(q.explain)).replace(/\n/g, '<br>');
   const nextRow = $('nextBtn').closest('.next-row');
   nextRow.insertAdjacentElement('beforebegin', div);
 }
@@ -1028,11 +1055,11 @@ function showResult() {
     for (const q of wrongQs) {
       const div = document.createElement('div');
       div.className = 'wrong-item';
-      let htmlStr = '<span class="mono">' + q.index + '.</span> ' + escapeHtml(q.body) +
-        '<br><span class="wb">你的答案 </span><span class="ans-bad">' + escapeHtml(pickedOf(q)) +
-        '</span><span class="wb"> · 正确答案 </span><span class="ans-good">' + escapeHtml(q.answer) + '</span>';
+      let htmlStr = '<span class="mono">' + q.index + '.</span> ' + fmtMath(escapeHtml(q.body)) +
+        '<br><span class="wb">你的答案 </span><span class="ans-bad">' + fmtMath(escapeHtml(pickedOf(q))) +
+        '</span><span class="wb"> · 正确答案 </span><span class="ans-good">' + fmtMath(escapeHtml(q.answer)) + '</span>';
       if (q.explain) {
-        htmlStr += '<br><span class="wb">解析 </span>' + escapeHtml(q.explain).replace(/\n/g, '<br>');
+        htmlStr += '<br><span class="wb">解析 </span>' + fmtMath(escapeHtml(q.explain)).replace(/\n/g, '<br>');
       }
       div.innerHTML = htmlStr;
       wl.appendChild(div);
