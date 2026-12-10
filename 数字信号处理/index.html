@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10161F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="数字信号处理题库">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<title>数字信号处理 · 章节测验题库</title>
+<style>
+  :root {
+    --bg: #10161F;
+    --surface: #182231;
+    --surface-2: #1F2C40;
+    --border: #2A3850;
+    --text: #E8EEF7;
+    --muted: #93A3B8;
+    --accent: #F2B453;
+    --accent-dim: rgba(242, 180, 83, .12);
+    --accent-text: #1A1206;
+    --good: #4CC38A;
+    --good-dim: rgba(76, 195, 138, .12);
+    --bad: #E5696B;
+    --bad-dim: rgba(229, 105, 107, .12);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+  }
+  button {
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--text);
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 14px;
+    cursor: pointer;
+    transition: border-color .12s, background .12s, color .12s;
+  }
+  button:hover { border-color: var(--accent); }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  .mono { font-family: Consolas, "JetBrains Mono", ui-monospace, monospace; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 28px 20px 60px; }
+  .hidden { display: none !important; }
+
+  /* ---------- 首页 ---------- */
+  .home-head { margin-bottom: 26px; }
+  .home-title {
+    font-size: 26px; font-weight: 700; letter-spacing: .02em; margin: 0 0 6px;
+  }
+  .home-sub { color: var(--muted); font-size: 13px; }
+  .stack { margin: 0 0 22px; }
+  .stack-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--border);
+    border-radius: 6px;
+    padding: 9px 14px;
+    margin-bottom: 6px;
+  }
+  .stack-bar.on { border-left-color: var(--accent); }
+  .stack-label { display: flex; align-items: baseline; gap: 10px; }
+  .stack-chapter { color: var(--muted); font-size: 12px; }
+  .stack-chapter .mono { font-size: 12px; }
+  .stack-name { font-weight: 600; }
+  .stack-toggles { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .chip {
+    font-size: 12.5px; padding: 3px 10px; border-radius: 6px;
+    color: var(--muted); border-color: var(--border); background: var(--surface-2);
+  }
+  .chip.on {
+    color: var(--accent); border-color: var(--accent); background: var(--accent-dim);
+  }
+  .chip.partial { color: var(--accent); border-color: var(--border); background: var(--accent-dim); }
+  .chip .mono { font-size: 11.5px; opacity: .8; }
+  .chip-sel { font-size: 12px; padding: 3px 8px; border-radius: 6px; color: var(--muted); }
+
+  /* ---------- 逐题选择页 ---------- */
+  .user-input {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 6px; color: var(--text); font-size: 13px;
+    padding: 4px 10px; width: 200px; font-family: inherit;
+  }
+  .user-input:focus { outline: none; border-color: var(--accent); }
+  #identChoices { display: flex; gap: 8px; flex-wrap: wrap; }
+  #identChoices .back-btn { font-size: 12.5px; padding: 4px 10px; }
+  .draw-label { color: var(--muted); font-size: 13.5px; white-space: nowrap; }
+  .draw-input { flex: none; width: 84px; text-align: center; }
+  .draw-btn { flex: 1; max-width: 200px; padding: 9px; font-weight: 600; }
+  .add-wrong-btn { color: var(--muted); font-size: 13px; padding: 5px 10px; margin-right: auto; }
+  .add-wrong-btn:hover { color: var(--bad); border-color: var(--bad); }
+  .pick-list { margin-bottom: 16px; }
+  .pick-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 6px; padding: 9px 12px; margin-bottom: 6px;
+    cursor: pointer; font-size: 13.5px; line-height: 1.55;
+  }
+  .pick-item.on { border-color: var(--accent); }
+  .pick-item input { margin-top: 4px; accent-color: var(--accent); }
+  .pick-item .pick-num { color: var(--accent); font-weight: 600; white-space: nowrap; }
+  .pick-item .pick-text { color: var(--muted); }
+  .picker-foot { position: sticky; bottom: 12px; }
+  .picker-foot .start-btn { box-shadow: 0 4px 16px rgba(0, 0, 0, .5); }
+  .mode-row {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 22px;
+  }
+  .mode-pick { display: flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .mode-pick button { border: none; border-radius: 0; padding: 8px 18px; color: var(--muted); }
+  .mode-pick button + button { border-left: 1px solid var(--border); }
+  .mode-pick button.on { color: var(--accent); background: var(--accent-dim); }
+  .pick-count { color: var(--muted); font-size: 13px; }
+  .pick-count b { color: var(--accent); font-weight: 600; }
+  .start-row { display: flex; gap: 12px; }
+  .start-btn {
+    flex: 1; background: var(--accent); border-color: var(--accent);
+    color: var(--accent-text); font-size: 16px; font-weight: 700; padding: 13px;
+  }
+  .start-btn:hover { filter: brightness(1.06); border-color: var(--accent); }
+  .led {
+    display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--accent-text); margin-right: 8px; vertical-align: 2px;
+    animation: led 2.2s ease-in-out infinite;
+  }
+  @keyframes led { 50% { opacity: .35; } }
+  @media (prefers-reduced-motion: reduce) { .led { animation: none; } }
+  .wrong-btn { padding: 13px 18px; }
+  .wrong-btn b { color: var(--bad); }
+
+  /* ---------- 答题页 ---------- */
+  .quiz-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    margin-bottom: 10px;
+  }
+  .back-btn { color: var(--muted); font-size: 13px; padding: 5px 10px; }
+  .quiz-meta { text-align: center; color: var(--muted); font-size: 12.5px; }
+  .quiz-count { text-align: right; color: var(--muted); font-size: 13px; }
+  .quiz-count b { color: var(--text); font-weight: 600; }
+  .bar-track { height: 2px; background: var(--border); border-radius: 2px; margin-bottom: 18px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--accent); width: 0; transition: width .2s; }
+  .q-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 22px 24px;
+  }
+  .q-index { color: var(--muted); font-size: 13px; margin-bottom: 8px; }
+  .q-index .mono { color: var(--accent); }
+  .q-body { font-size: 16px; margin-bottom: 10px; }
+  .q-img {
+    display: block; max-width: 100%; margin: 0 0 16px;
+    background: #fff; border-radius: 6px;
+  }
+  .opt {
+    display: block; width: 100%; text-align: left;
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 14px; margin-bottom: 8px; font-size: 14.5px;
+  }
+  .opt .opt-key { color: var(--muted); margin-right: 8px; font-weight: 700; }
+  .opt-img {
+    vertical-align: middle; max-height: 2.6em; margin-left: 6px;
+    background: #fff; border-radius: 3px; padding: 1px;
+  }
+  .opt:not(:disabled):hover { border-color: var(--accent); }
+  .opt:disabled { opacity: 1; cursor: default; }
+  .opt.right { border-color: var(--good); background: var(--good-dim); }
+  .opt.right .opt-key { color: var(--good); }
+  .opt.wrong { border-color: var(--bad); background: var(--bad-dim); }
+  .opt.wrong .opt-key { color: var(--bad); }
+  .feedback { margin: 6px 0 14px; font-size: 14px; }
+  .feedback.good { color: var(--good); }
+  .feedback.bad { color: var(--bad); }
+  .explain {
+    margin: 0 0 14px; padding: 10px 14px; text-align: left;
+    background: var(--surface-2); border-left: 3px solid var(--accent);
+    border-radius: 0 6px 6px 0; font-size: 13.5px; color: var(--muted);
+    line-height: 1.6;
+  }
+  .explain .explain-label { color: var(--accent); font-weight: 600; margin-right: 8px; }
+  .fill-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .fill-label { color: var(--muted); font-size: 13px; min-width: 48px; }
+  .fill-input {
+    flex: 1; background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 8px; color: var(--text); font-size: 14.5px;
+    padding: 9px 12px; font-family: inherit;
+  }
+  .fill-input:focus { outline: none; border-color: var(--accent); }
+  .fill-input.right { border-color: var(--good); background: var(--good-dim); }
+  .fill-input.wrong { border-color: var(--bad); background: var(--bad-dim); }
+  .next-row { text-align: right; }
+  .next-btn { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; min-width: 110px; }
+  .key-hint { color: var(--muted); font-size: 12px; margin-top: 14px; text-align: center; }
+
+  /* ---------- 结果页 ---------- */
+  .result-head { text-align: center; margin: 18px 0 8px; }
+  .result-title { font-size: 22px; font-weight: 700; margin: 0 0 4px; }
+  .result-score { margin: 10px 0 26px; text-align: center; }
+  .result-score .big { font-size: 44px; font-weight: 700; color: var(--accent); }
+  .result-score .sub { color: var(--muted); font-size: 13px; }
+  .wrong-list { margin-bottom: 26px; }
+  .wrong-title { color: var(--muted); font-size: 13px; margin: 0 0 10px; }
+  .wrong-item {
+    background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--bad);
+    border-radius: 6px; padding: 10px 14px; margin-bottom: 8px; font-size: 13.5px;
+  }
+  .wrong-item .wb { color: var(--muted); }
+  .wrong-item .ans-bad { color: var(--bad); font-weight: 600; }
+  .wrong-item .ans-good { color: var(--good); font-weight: 600; }
+  .result-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .result-btns .primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 34px; transform: translateX(-50%);
+    background: var(--surface-2); border: 1px solid var(--border);
+    color: var(--text); border-radius: 8px; padding: 9px 18px; font-size: 13.5px;
+    opacity: 0; pointer-events: none; transition: opacity .2s;
+  }
+  .toast.show { opacity: 1; }
+
+  @media (max-width: 560px) {
+    .stack-bar { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .stack-toggles { justify-content: flex-start; }
+    .q-card { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+
+  <!-- 首页：选题 -->
+  <section id="home">
+    <header class="home-head">
+      <h1 class="home-title">数字信号处理 · 章节测验题库</h1>
+      <div class="home-sub">雨课堂题库导出 · 共 <span id="totalCount" class="mono"></span> 题 · 进度保存在本机</div>
+      <div class="home-sub">题库内容来自课程 · 禁止营利性使用</div>
+      <div class="home-sub">
+        用户：
+        <input class="user-input" id="userNameInput" placeholder="输入名字，进度互不影响" autocomplete="off">
+        <button class="back-btn" id="switchUserBtn">确定</button>
+      </div>
+      <div class="home-sub hidden" id="identChoices"></div>
+    </header>
+
+    <div class="stack" id="stack"></div>
+
+    <div class="mode-row">
+      <div class="mode-pick" id="modePick">
+        <button data-mode="seq" class="on">顺序</button>
+        <button data-mode="rand">随机</button>
+      </div>
+      <div class="mode-pick" id="qmodePick">
+        <button data-qmode="practice" class="on">练习</button>
+        <button data-qmode="test">测试</button>
+      </div>
+      <button class="chip" id="optShuffleBtn" aria-pressed="false">选项乱序</button>
+      <div class="pick-count">已选 <b id="pickCount" class="mono">0</b> 题</div>
+    </div>
+
+    <div class="mode-row hidden" id="drawRow">
+      <div class="draw-label">随机抽题</div>
+      <input class="fill-input draw-input mono" id="drawCount" type="number" min="1" value="10">
+      <div class="draw-label">道</div>
+      <button class="start-btn draw-btn" id="drawBtn">抽题测试</button>
+    </div>
+
+    <div class="start-row">
+      <button class="start-btn" id="startBtn" disabled><span class="led"></span>开始练习</button>
+      <button class="wrong-btn" id="wrongBookBtn">错题本 <b id="wrongCount" class="mono"></b></button>
+    </div>
+  </section>
+
+  <!-- 逐题选择页 -->
+  <section id="picker" class="hidden">
+    <div class="quiz-top">
+      <button class="back-btn" id="pickerBackBtn">← 返回</button>
+      <div class="quiz-meta" id="pickerTitle"></div>
+      <button class="back-btn" id="pickerToggleBtn">全选</button>
+    </div>
+    <div class="pick-list" id="pickList"></div>
+    <div class="start-row picker-foot">
+      <button class="start-btn" id="pickerDoneBtn"><span class="led"></span>完成选择</button>
+    </div>
+  </section>
+
+  <!-- 答题页 -->
+  <section id="quiz" class="hidden">
+    <div class="quiz-top">
+      <button class="back-btn" id="backBtn">← 返回选题</button>
+      <div class="quiz-meta" id="quizMeta"></div>
+      <div class="quiz-count"><b id="quizPos" class="mono"></b></div>
+    </div>
+    <div class="bar-track"><div class="bar-fill" id="barFill"></div></div>
+    <div class="q-card">
+      <div class="q-index"><span class="mono" id="qNo"></span> · <span id="qType"></span></div>
+      <div class="q-body" id="qBody"></div>
+      <div id="opts"></div>
+      <div class="feedback hidden" id="feedback"></div>
+      <div class="next-row">
+        <button class="add-wrong-btn hidden" id="addWrongBtn">加入错题</button>
+        <button class="next-btn hidden" id="nextBtn">下一题</button>
+      </div>
+      <div class="key-hint">键盘 1–6 选答 · 回车下一题</div>
+    </div>
+  </section>
+
+  <!-- 结果页 -->
+  <section id="result" class="hidden">
+    <div class="result-head"><div class="result-title" id="resultTitle"></div></div>
+    <div class="result-score">
+      <div class="big mono" id="resultPct"></div>
+      <div class="sub" id="resultSub"></div>
+    </div>
+    <div class="wrong-list hidden" id="wrongListWrap">
+      <p class="wrong-title">错题回顾</p>
+      <div id="wrongList"></div>
+    </div>
+    <div class="result-btns">
+      <button class="primary" id="againBtn">再练一遍</button>
+      <button id="onlyWrongBtn">只练错题</button>
+      <button id="homeBtn">返回选题</button>
+    </div>
+  </section>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const DATA = [{"sheet": "第1章 时域离散信号和时域离散系统", "index": 1, "type": "填空题", "body": "连续信号 xa(t) = cos(2π×100t + π/2) 的周期 T = ____ s。", "options": [], "answer": ["0.01"], "images": [], "explain": "ω = 2π×100 = 200π rad/s，f = ω/2π = 100 Hz，T = 1/f = 0.01 s。", "user_answer": ""}, {"sheet": "第1章 时域离散信号和时域离散系统", "index": 2, "type": "判断题", "body": "一个线性非移变系统的单位取样响应为 h(n) = −aⁿu(−n−1)，该系统是因果系统。", "options": [{"key": "A", "text": "对", "images": []}, {"key": "B", "text": "错", "images": []}], "answer": "B", "images": [], "explain": "因果系统要求 n<0 时 h(n)=0。此处 n=−1 时 h(−1)=−a⁻¹≠0，故为非因果系统。", "user_answer": ""}, {"sheet": "第2章 时域离散信号和系统的频域分析", "index": 1, "type": "单选题", "body": "已知 x(n) = (1/3)ⁿu(n) − (1/2)ⁿu(−n−1)，其 Z 变换 X(z) 的收敛域为（ ）。", "options": [{"key": "A", "text": "|z| < 1/2", "images": []}, {"key": "B", "text": "|z| > 1/3", "images": []}, {"key": "C", "text": "|z| > 1/2", "images": []}, {"key": "D", "text": "1/3 < |z| < 1/2", "images": []}], "answer": "D", "images": [], "explain": "(1/3)ⁿu(n) 的收敛域 |z|>1/3；(1/2)ⁿu(−n−1) 的收敛域 |z|<1/2；交集为 1/3<|z|<1/2。", "user_answer": ""}, {"sheet": "第2章 时域离散信号和系统的频域分析", "index": 2, "type": "单选题", "body": "求 Z 变换式 H(Z) = 1/(1+3Z⁻¹+2Z⁻²)，|Z|>2 的反 Z 变换 h(n)。", "options": [{"key": "A", "text": "h(n) = 1/4[(−1)ⁿ+1+2(n+1)u(n)]", "images": []}, {"key": "B", "text": "h(n) = 2(−2)ⁿu(n) − (−1)ⁿu(n)", "images": []}, {"key": "C", "text": "h(n) = (−2)ⁿu(n) + (−1)ⁿu(n)", "images": []}], "answer": "B", "images": [], "explain": "H(z)/z = z/[(z+1)(z+2)] = −1/(z+1) + 2/(z+2)，H(z) = −z/(z+1) + 2z/(z+2)。|z|>2 对应右边序列：h(n) = 2(−2)ⁿu(n) − (−1)ⁿu(n)。", "user_answer": ""}, {"sheet": "第3章 DFT", "index": 1, "type": "单选题", "body": "DFT 和 DTFT 之间的关系是（ ）。", "options": [{"key": "A", "text": "DTFT是DFT的抽样", "images": []}, {"key": "B", "text": "DFT是DTFT的抽样", "images": []}, {"key": "C", "text": "两者周期相同", "images": []}], "answer": "B", "images": [], "explain": "DFT 是 DTFT 在单位圆上等间隔抽样（ω=2πk/N）的结果。", "user_answer": ""}, {"sheet": "第3章 DFT", "index": 2, "type": "判断题", "body": "已知序列 x(n) = 4δ(n)+3δ(n−1)+2δ(n−2)+δ(n−3)，其 6 点 DFT 为 X(k)。若有限长序列 y(n) 的 6 点 DFT 为 Y(k) = W₆⁴ᵏX(k)，则 y(n) = 4δ(n−4)+3δ(n−5)+2δ(n)+δ(n−1)。", "options": [{"key": "A", "text": "对", "images": []}, {"key": "B", "text": "错", "images": []}], "answer": "A", "images": [], "explain": "Y(k)=W₆⁴ᵏX(k) 对应循环右移 4：y(n)=x((n−4))₆=4δ(n−4)+3δ(n−5)+2δ(n−6+6)+δ(n−7+6)=4δ(n−4)+3δ(n−5)+2δ(n)+δ(n−1)。", "user_answer": ""}, {"sheet": "第4章 FFT", "index": 1, "type": "单选题", "body": "如果一台通用计算机的速度为平均每次复乘需要 400ns，每次复加需要 50ns，今用来计算 N=1024 点的 DFT，问直接运算需要多少时间？", "options": [{"key": "A", "text": "0.4722s", "images": []}, {"key": "B", "text": "0.4725s", "images": []}, {"key": "C", "text": "0.4723s", "images": []}, {"key": "D", "text": "0.4724s", "images": []}], "answer": "A", "images": [], "explain": "直接 DFT：复乘 N(N+1)=1049600 次、复加 N(N−1)=1047552 次。总时间 = 1049600×400ns + 1047552×50ns ≈ 0.4722s。", "user_answer": ""}, {"sheet": "第5章 网络结构", "index": 1, "type": "计算题", "subjective": true, "body": "设系统的系统函数为 H(z) = 4(1+z⁻¹)(1−1.414z⁻¹+z⁻²) / [(1−0.5z⁻¹)(1+0.9z⁻¹+0.81z⁻²)]，试画出各种可能的级联型结构，并指出哪一种最好。", "options": [], "answer": "", "images": [], "explain": "分子、分母各两因子，可组成两种级联组合：\n① H₁=(1+z⁻¹)/(1−0.5z⁻¹)，H₂=(1−1.414z⁻¹+z⁻²)/(1+0.9z⁻¹+0.81z⁻²)；\n② H₁=(1−1.414z⁻¹+z⁻²)/(1−0.5z⁻¹)，H₂=(1+z⁻¹)/(1+0.9z⁻¹+0.81z⁻²)。\n画图：x(n) → H₁(z) → H₂(z) → ×4 → y(n) 的级联框图（两种顺序各画一版），每节画直接Ⅱ型结构；\n一阶节差分方程 y(n)=x(n)+x(n−1)+0.5y(n−1)；\n二阶节（以 1−1.414z⁻¹+z⁻² 分子为例）系数 b₀=1, b₁=−1.414, b₂=1，a₁=−0.9, a₂=−0.81。\n最佳选择：把零点与离它最近的极点配对，使各节增益均匀、防止内部溢出。零点 −1（实轴）靠近极点 0.9e^{±j120°}，零点 e^{±j45°} 靠近极点 0.5，故组合②较好。", "user_answer": ""}, {"sheet": "第6章 IIR滤波器设计", "index": 1, "type": "单选题", "body": "如果一个脉冲响应 [h(n)] 的连续时间滤波器，以采样频率 Fs 采样，当采样频率 Fs 增加时，这个连续时间滤波器的截止频率将如何变化？", "options": [{"key": "A", "text": "减小", "images": []}, {"key": "B", "text": "增大", "images": []}, {"key": "C", "text": "不变", "images": []}], "answer": "A", "images": [], "explain": "脉冲响应不变法：数字频率 ω = Ω·T = Ω/Fs。Fs 增大则 T 减小，同一模拟截止频率 Ωc 对应的数字截止频率 ωc = Ωc·T 减小。", "user_answer": ""}, {"sheet": "第6章 IIR滤波器设计", "index": 2, "type": "判断题", "body": "双线性变换法的频率座标变换是线性关系。", "options": [{"key": "A", "text": "对", "images": []}, {"key": "B", "text": "错", "images": []}], "answer": "B", "images": [], "explain": "双线性变换的频率映射为 Ω = (2/T)·tan(ω/2)，是非线性关系（频率预畸变）。", "user_answer": ""}, {"sheet": "第7章 FIR滤波器设计", "index": 1, "type": "单选题", "body": "窗函数的主瓣宽度越小，用其设计的线性相位 FIR 滤波器的（ ）。", "options": [{"key": "A", "text": "过渡带越窄", "images": []}, {"key": "B", "text": "过渡带越宽", "images": []}, {"key": "C", "text": "过渡带内外波动越大", "images": []}, {"key": "D", "text": "过渡带内外波动越小", "images": []}], "answer": "A", "images": [], "explain": "FIR 滤波器过渡带宽度由窗函数主瓣宽度决定，主瓣越窄过渡带越窄。", "user_answer": ""}, {"sheet": "第7章 FIR滤波器设计", "index": 2, "type": "单选题", "body": "用（ ）窗设计的 FIR 滤波器，过渡带最狭窄。", "options": [{"key": "A", "text": "Hanning", "images": []}, {"key": "B", "text": "矩形", "images": []}, {"key": "C", "text": "Blackman", "images": []}], "answer": "B", "images": [], "explain": "矩形窗主瓣最窄（4π/N），故过渡带最窄；但旁瓣最大、波动最大。", "user_answer": ""}, {"sheet": "第1章 时域离散信号和时域离散系统", "type": "单选题", "body": "序列 x₂(n) = −sin(0.055πn) 的周期为（ ）。", "options": [{"key": "A", "text": "200", "images": []}, {"key": "B", "text": "400", "images": []}, {"key": "C", "text": "600", "images": []}, {"key": "D", "text": "800", "images": []}], "answer": "B", "images": [], "explain": "ω₀ = 0.055π = 11π/200。周期 N 满足 ω₀N = 2πm，即 N = 400m/11，m = 11 时 N = 400。", "index": 3, "user_answer": ""}, {"sheet": "第1章 时域离散信号和时域离散系统", "type": "单选题", "body": "系统 y(n) = x(n) + 2x(n−1) + 3x(n−2) 为（ ）系统。", "options": [{"key": "A", "text": "线性时变", "images": []}, {"key": "B", "text": "线性非时变", "images": []}, {"key": "C", "text": "非线性时变", "images": []}, {"key": "D", "text": "非线性非时变", "images": []}], "answer": "B", "images": [], "explain": "输出是输入及延时的线性组合，无乘积、平方项 → 线性；系数为常数、与 n 无关 → 非时变。", "index": 4, "user_answer": ""}, {"sheet": "第1章 时域离散信号和时域离散系统", "type": "单选题", "body": "系统 y(n) = x(n)sin(ωn) 为（ ）系统。", "options": [{"key": "A", "text": "线性时变", "images": []}, {"key": "B", "text": "线性非时变", "images": []}, {"key": "C", "text": "非线性时变", "images": []}, {"key": "D", "text": "非线性非时变", "images": []}], "answer": "A", "images": [], "explain": "sin(ωn) 是已知序列，输出是输入的线性函数 → 线性；乘子随 n 变化 → 时变。", "index": 5, "user_answer": ""}, {"sheet": "第1章 时域离散信号和时域离散系统", "type": "单选题", "body": "系统 y(n) = x²(n) 为（ ）系统。", "options": [{"key": "A", "text": "线性时变", "images": []}, {"key": "B", "text": "线性非时变", "images": []}, {"key": "C", "text": "非线性时变", "images": []}, {"key": "D", "text": "非线性非时变", "images": []}], "answer": "C", "images": [], "explain": "平方运算破坏叠加性 → 非线性；系统不含随时间变化的参数 → 非时变。", "index": 6, "user_answer": ""}, {"sheet": "第1章 时域离散信号和时域离散系统", "type": "单选题", "body": "序列 x(n) = e^{j(n/8 − π)} 是否为周期序列？", "options": [{"key": "A", "text": "是周期序列", "images": []}, {"key": "B", "text": "不是周期序列", "images": []}], "answer": "B", "images": [], "explain": "ω₀ = 1/8，2π/ω₀ = 16π 为无理数，不满足 ω₀N = 2πm（m 整数）的周期条件。", "index": 7, "user_answer": ""}, {"sheet": "第1章 时域离散信号和时域离散系统", "type": "单选题", "body": "设 x_a(t) = sin(πt)，x(n) = x_a(nT_s)，其中 T_s 为采样周期。x_a(t) 信号的模拟频率为（ ）。", "options": [{"key": "A", "text": "2π", "images": []}, {"key": "B", "text": "3π", "images": []}, {"key": "C", "text": "2.5π", "images": []}, {"key": "D", "text": "π", "images": []}], "answer": "D", "images": [], "explain": "x_a(t) = sin(Ω₀t) 中 Ω₀ = π，模拟角频率为 π rad/s。", "index": 8, "user_answer": ""}, {"sheet": "第1章 时域离散信号和时域离散系统", "type": "单选题", "body": "一个线性时不变系统的单位取样响应 h(n) = aⁿu(n)，当满足 |a| < 1 时，该系统（ ）。", "options": [{"key": "A", "text": "非因果，稳定", "images": []}, {"key": "B", "text": "因果，非稳定", "images": []}, {"key": "C", "text": "非因果，非稳定", "images": []}, {"key": "D", "text": "因果，稳定", "images": []}], "answer": "D", "images": [], "explain": "h(n) 仅在 n ≥ 0 非零 → 因果；Σ|a|ⁿ = 1/(1−|a|) 收敛 → 稳定。", "index": 9, "user_answer": ""}, {"sheet": "第1章 时域离散信号和时域离散系统", "type": "单选题", "body": "系统 y(n) = x(−n) 为（ ）系统。", "options": [{"key": "A", "text": "线性时变", "images": []}, {"key": "B", "text": "线性非时变", "images": []}, {"key": "C", "text": "非线性时变", "images": []}, {"key": "D", "text": "非线性非时变", "images": []}], "answer": "A", "images": [], "explain": "时间反转是线性运算；时移后 T[x(n−k)] = x(−n−k) ≠ y(n−k) = x(−n+k) → 时变。", "index": 10, "user_answer": ""}, {"sheet": "第2章 时域离散信号和系统的频域分析", "type": "单选题", "body": "求 Z 变换式 H(Z) = 4 + 3(Z² + Z⁻²)，0 < |Z| < ∞ 的反 Z 变换。", "options": [{"key": "A", "text": "h(n) = 2(−2)ⁿu(n) − (−1)ⁿu(n)", "images": []}, {"key": "B", "text": "h(0) = 4，h(2) = h(−2) = 3", "images": []}, {"key": "C", "text": "h(n) = ¼[(−1)ⁿ + 1 + 2(n+1)u(n)]", "images": []}], "answer": "B", "images": [], "explain": "H(Z) = 4 + 3Z² + 3Z⁻² → h(n) = 4δ(n) + 3δ(n+2) + 3δ(n−2)，即 h(0) = 4、h(±2) = 3。", "index": 3, "user_answer": ""}, {"sheet": "第2章 时域离散信号和系统的频域分析", "type": "单选题", "body": "双线性变换将 S 平面的左半平面映射到 Z 平面的（ ）。", "options": [{"key": "A", "text": "单位圆上", "images": []}, {"key": "B", "text": "单位圆内", "images": []}, {"key": "C", "text": "单位圆外", "images": []}], "answer": "B", "images": [], "explain": "双线性变换 s = (2/T)(1−z⁻¹)/(1+z⁻¹)：σ < 0（左半平面）↔ |z| < 1（单位圆内），σ = 0 ↔ |z| = 1。", "index": 4, "user_answer": ""}, {"sheet": "第2章 时域离散信号和系统的频域分析", "type": "单选题", "body": "求 Z 变换式 X(Z) = 1/(1 + 0.5Z⁻¹)，|Z| < 1/2 的反 Z 变换 x(n)。", "options": [{"key": "A", "text": "x(n) = ((−1)/a)ⁿ⁻¹u(n−1) − ((1)/a)ⁿ⁺¹u(n)", "images": []}, {"key": "B", "text": "x(n) = [4(−0.5)ⁿ − 3(−0.25)ⁿ]u(n)", "images": []}, {"key": "C", "text": "x(n) = −(−0.5)ⁿu(−n−1)", "images": []}, {"key": "D", "text": "x(n) = (−0.5)ⁿu(n)", "images": []}], "answer": "C", "images": [], "explain": "X(Z) = 1/(1 − aZ⁻¹)，a = −0.5。收敛域 |Z| < |a| 为圆内域 → x(n) = −aⁿu(−n−1) = −(−0.5)ⁿu(−n−1)。", "index": 5, "user_answer": ""}, {"sheet": "第2章 时域离散信号和系统的频域分析", "type": "单选题", "body": "因果稳定系统的系统函数 H(z) 的收敛域是（ ）。", "options": [{"key": "A", "text": "|z| < 1", "images": []}, {"key": "B", "text": "|z| ≤ 1", "images": []}, {"key": "C", "text": "|z| > 1", "images": []}, {"key": "D", "text": "|z| ≥ 1", "images": []}], "answer": "D", "images": [], "explain": "因果 → 收敛域为圆外域 |z| > r；稳定 → 收敛域包含单位圆，故 r < 1，单位圆及其外部（|z| ≥ 1）全部落在收敛域内。", "index": 6, "user_answer": ""}, {"sheet": "第2章 时域离散信号和系统的频域分析", "type": "单选题", "body": "极点为 0.5 + j0.9 和 0.5 − j0.9，零点为 −1.2 的滤波器是（ ）。", "options": [{"key": "A", "text": "稳定的", "images": []}, {"key": "B", "text": "边缘稳定", "images": []}, {"key": "C", "text": "不稳定", "images": []}], "answer": "C", "images": [], "explain": "极点模 |p| = √(0.5² + 0.9²) = √1.06 ≈ 1.03 > 1，极点位于单位圆外，任何收敛域都不包含单位圆 → 不稳定。", "index": 7, "user_answer": ""}, {"sheet": "第2章 时域离散信号和系统的频域分析", "type": "判断题", "body": "稳定的离散时间系统，其所有极点都位于 z 平面的单位圆外部。", "options": [{"key": "A", "text": "对", "images": []}, {"key": "B", "text": "错", "images": []}], "answer": "B", "images": [], "explain": "稳定系统要求收敛域包含单位圆。因果稳定系统的极点全部位于单位圆内部。", "index": 8, "user_answer": ""}, {"sheet": "第2章 时域离散信号和系统的频域分析", "type": "填空题", "body": "序列 x(n) 的 Z 变换为 X(z)，若 n < 0 时 x(n) = 0，则 lim(z→∞) X(z) =（ ）。", "options": [], "answer": ["x(0)"], "images": [], "explain": "初值定理：x(0) = lim(z→∞) X(z)。", "index": 9, "user_answer": ""}, {"sheet": "第2章 时域离散信号和系统的频域分析", "type": "填空题", "body": "求序列 x(n) = cos(πn/8) + cos(2πn/15) + sin(πn/5) + sin(πn/4) 的周期 N。", "options": [], "answer": ["240"], "images": [], "explain": "各分量周期分别为 16、15、10、8，N = LCM(16,15,10,8) = 2⁴·3·5 = 240。", "index": 10, "user_answer": ""}, {"sheet": "第3章 DFT", "type": "单选题", "body": "已知调幅信号的载波频率为 1kHz，调制信号频率 100Hz，用 FFT 对其进行谱分析，最少采样点数 N 为（ ）。", "options": [{"key": "A", "text": "11", "images": []}, {"key": "B", "text": "22", "images": []}, {"key": "C", "text": "33", "images": []}, {"key": "D", "text": "44", "images": []}], "answer": "B", "images": [], "explain": "调幅信号频谱分量为 900、1000、1100 Hz。采样频率 fs ≥ 2×1100 = 2200 Hz；要分辨相距 100 Hz 的谱线，频率分辨率 F ≤ 100 Hz，取 F = 100 Hz，记录时间 Tp = 0.01 s，N = Tp·fs = 22。", "index": 3, "user_answer": ""}, {"sheet": "第3章 DFT", "type": "单选题", "body": "设 x(n) = δ(n) + 2δ(n−2) + δ(n−3)，则 x(n) 的 4 点 DFT 为（ ）。", "options": [{"key": "A", "text": "1 + 2W₄²ᵏ + W₄⁴ᵏ", "images": []}, {"key": "B", "text": "1 + W₄²ᵏ + W₄⁴ᵏ", "images": []}, {"key": "C", "text": "1 + 2W₄²ᵏ + W₄³ᵏ", "images": []}, {"key": "D", "text": "1 + 2W₄²ᵏ + 4W₄³ᵏ", "images": []}], "answer": "C", "images": [], "explain": "X(k) = Σx(n)W₄ⁿᵏ = δ(n) 项 1 + 2δ(n−2) 项 2W₄²ᵏ + δ(n−3) 项 W₄³ᵏ。", "index": 4, "user_answer": ""}, {"sheet": "第3章 DFT", "type": "单选题", "body": "一通用微处理器的速度为平均每次复乘需 40ns，每次复加需 4ns。如果要求该处理器用基 2 FFT 算法进行实时频谱分析，信号按每段长为 512 点分段，则每秒钟能够处理（ ）段信号。", "options": [{"key": "A", "text": "9962", "images": []}, {"key": "B", "text": "9963", "images": []}, {"key": "C", "text": "9964", "images": []}, {"key": "D", "text": "9965", "images": []}], "answer": "D", "images": [], "explain": "每段 FFT：复乘 2304 次、复加 2048 次（题库口径）。耗时 T = 2304×40 + 2048×4 = 100352 ns ≈ 100.35 μs，每秒处理段数 = 10⁹/100352 ≈ 9965。", "index": 5, "user_answer": ""}, {"sheet": "第3章 DFT", "type": "单选题", "body": "序列 x(n) 的长度为 120 点，序列 y(n) 的长度为 185 点，计算 x(n) 与 y(n) 的 256 点循环卷积，则结果中相当于 x(n) 与 y(n) 的线性卷积的范围是（ ）。", "options": [{"key": "A", "text": "48~250", "images": []}, {"key": "B", "text": "48~255", "images": []}, {"key": "C", "text": "38~260", "images": []}, {"key": "D", "text": "38~255", "images": []}], "answer": "A", "images": [], "explain": "线性卷积长 120+185−1 = 304，仅在 0~303 非零。N = 256 循环卷积的混叠项在 n+256 ≤ 303（即 n ≤ 47）处非零，故 48 ≤ n ≤ 255 时循环卷积等于线性卷积。", "index": 6, "user_answer": ""}, {"sheet": "第3章 DFT", "type": "单选题", "body": "一通用微处理器的速度为平均每次复乘需 40ns，每次复加需 4ns。如果要求该处理器用基 2 FFT 算法进行实时频谱分析，信号按每段长为 512 点分段，则最高抽样频率为（ ）Hz。", "options": [{"key": "A", "text": "5102.07", "images": []}, {"key": "B", "text": "5102.08", "images": []}, {"key": "C", "text": "5102.09", "images": []}, {"key": "D", "text": "5103", "images": []}], "answer": "B", "images": [], "explain": "最高抽样频率 = 512 × 9965 = 5102080 Hz，即 5102.08 kHz（选项数值单位为 kHz）。", "index": 7, "user_answer": ""}, {"sheet": "第3章 DFT", "type": "判断题", "body": "序列 x(n) 长度为 100 点，h(n) 长度为 64 点，用 N = 128 点 DFT 计算圆周卷积时，当 35 ≤ n ≤ 127 时，圆周卷积等于线性卷积。", "options": [{"key": "A", "text": "对", "images": []}, {"key": "B", "text": "错", "images": []}], "answer": "A", "images": [], "explain": "线性卷积长 163，N = 128 时混叠项 y_l(n+128) 仅在 n ≤ 34 非零，故 35 ≤ n ≤ 127 无混叠，圆周卷积等于线性卷积。", "index": 8, "user_answer": ""}, {"sheet": "第3章 DFT", "type": "判断题", "body": "用微处理机对实数序列做谱分析，若要求谱分辨率 F ≤ 50Hz，则最小记录时间为 0.02s。", "options": [{"key": "A", "text": "对", "images": []}, {"key": "B", "text": "错", "images": []}], "answer": "A", "images": [], "explain": "F = 1/Tp，F ≤ 50 Hz → Tp ≥ 1/50 = 0.02 s，最小记录时间为 0.02 s。", "index": 9, "user_answer": ""}, {"sheet": "第3章 DFT", "type": "判断题", "body": "已知 X(k)（10 点 DFT，k=2 时为 7，k=0、1 及 3≤k≤9 时为 2），则 X(k) 的 10 点 DFT 逆变换为 x(n) = 2δ(n) + 0.5e^{jπn/5}。", "options": [{"key": "A", "text": "对", "images": []}, {"key": "B", "text": "错", "images": []}], "answer": "B", "images": [], "explain": "X(k) = 2 + 5δ(k−2)。IDFT 得 x(n) = 2δ(n) + 0.5e^{j2πn/5}。题中指数为 jπn/5，错误。", "index": 10, "user_answer": ""}, {"sheet": "第4章 FFT", "type": "单选题", "body": "使用 FFT 对一模拟信号作频谱分析，已知频率分辨率 Δf ≤ 5Hz，信号最高频率为 1.25 kHz，则取样点的最大时间间隔为（ ）。", "options": [{"key": "A", "text": "0.3ms", "images": []}, {"key": "B", "text": "0.4ms", "images": []}, {"key": "C", "text": "0.6ms", "images": []}, {"key": "D", "text": "0.5ms", "images": []}], "answer": "B", "images": [], "explain": "采样频率 fs ≥ 2×1250 = 2500 Hz，采样间隔 T = 1/fs ≤ 0.4 ms。", "index": 2, "user_answer": ""}, {"sheet": "第4章 FFT", "type": "单选题", "body": "如果一台通用计算机的速度为平均每次复乘需要 400ns，每次复加需要 50ns，今用来计算 N = 1024 点的 DFT，问用基 2 FFT 运算需要多少时间？", "options": [{"key": "A", "text": "0.00256s", "images": []}, {"key": "B", "text": "0.002048s", "images": []}, {"key": "C", "text": "0.000512s", "images": []}, {"key": "D", "text": "0.002354s", "images": []}], "answer": "A", "images": [], "explain": "复乘 (N/2)log₂N = 5120 次、复加 N·log₂N = 10240 次。T = 5120×400ns + 10240×50ns = 2.56 ms = 0.00256 s。", "index": 3, "user_answer": ""}, {"sheet": "第5章 网络结构", "type": "单选题", "body": "为了使 IIR 滤波器的零点和极点均易于控制，应选用（ ）的网络结构形式。", "options": [{"key": "A", "text": "级联型", "images": []}, {"key": "B", "text": "并联型", "images": []}], "answer": "A", "images": [], "explain": "级联型将 H(z) 分解为一阶、二阶节的乘积，每节独立控制一对零点和一对极点；并联型只能独立控制极点。", "index": 2, "user_answer": ""}, {"sheet": "第5章 网络结构", "type": "判断题", "body": "IIR 滤波器中直接型结构最稳定。", "options": [{"key": "A", "text": "对", "images": []}, {"key": "B", "text": "错", "images": []}], "answer": "B", "images": [], "explain": "直接型对系数量化误差敏感，极点易移出单位圆，稳定性差；级联型、并联型稳定性更好。", "index": 3, "user_answer": ""}, {"sheet": "第6章 IIR滤波器设计", "type": "单选题", "body": "双线性变换将 S 平面的左半平面映射到 Z 平面的（ ）。", "options": [{"key": "A", "text": "单位圆上", "images": []}, {"key": "B", "text": "单位圆内", "images": []}, {"key": "C", "text": "单位圆外", "images": []}], "answer": "B", "images": [], "explain": "双线性变换将 σ < 0 的左半平面一一映射到 |z| < 1 的单位圆内，σ = 0 映射到单位圆上。", "index": 3, "user_answer": ""}, {"sheet": "第6章 IIR滤波器设计", "type": "单选题", "body": "H(z) 为一带通滤波器，则 H(−z) 为一（ ）滤波器。", "options": [{"key": "A", "text": "低通", "images": []}, {"key": "B", "text": "带通", "images": []}, {"key": "C", "text": "高通", "images": []}], "answer": "B", "images": [], "explain": "H(−z) 的频率响应为 H(e^{j(ω+π)})，频谱整体搬移 π。带通搬移 π 后中心频率改变，但仍是带通。", "index": 4, "user_answer": ""}, {"sheet": "第6章 IIR滤波器设计", "type": "单选题", "body": "假设某时域连续滤波器 H_a(s) 是一个低通滤波器，又知 H(z) = H_a((z+1)/(z−1))，于是数字滤波器 H(z) 的通带中心位于（ ）。", "options": [{"key": "A", "text": "ω = 0（低通）", "images": []}, {"key": "B", "text": "ω = π（高通）", "images": []}, {"key": "C", "text": "除 0 和 π 以外的某一频率（带通）", "images": []}], "answer": "B", "images": [], "explain": "z = e^{jω} 时 s = (e^{jω}+1)/(e^{jω}−1) = −j·cot(ω/2)，为纯虚数。模拟低通的通带 |Ω| 小，对应 cot(ω/2) ≈ 0，即 ω → π，故数字通带中心在 ω = π，为高通。", "index": 5, "user_answer": ""}, {"sheet": "第6章 IIR滤波器设计", "type": "单选题", "body": "H(z) 为一低通滤波器，则 H(−z) 为一（ ）滤波器。", "options": [{"key": "A", "text": "高通", "images": []}, {"key": "B", "text": "带通", "images": []}, {"key": "C", "text": "低通", "images": []}], "answer": "A", "images": [], "explain": "H(−z) = H(e^{j(ω+π)})，低通频谱搬移 π 后变成高通。", "index": 6, "user_answer": ""}, {"sheet": "第6章 IIR滤波器设计", "type": "填空题", "body": "假设对一个模拟波形以采样频率 10kHz 进行采样，并假设 x_a(t) 包含一个 60Hz 强干扰信号。如果我们所关心的信息存在于高于 60Hz 的频率带中，为消除 60Hz 的干扰，采用频率响应 H(e^{jω})（|ω| < ωc 时为 0，ωc ≤ |ω| ≤ π 时为 1）的高通滤波器，最小截止频率 ωc 为（ ）。", "options": [], "answer": ["0.012π"], "images": [], "explain": "ωc = 2πf/fs = 2π×60/10000 = 0.012π rad。", "index": 7, "user_answer": ""}, {"sheet": "第6章 IIR滤波器设计", "type": "计算题", "body": "已知模拟滤波器的系统函数：H_a(s) = 1/(s²+s+1) 与 H_a(s) = 1/(2s²+3s+1)。试采用脉冲响应不变法和双线性变换法将其转换为数字滤波器，设 T = 2s。", "options": [], "answer": "", "images": [], "subjective": true, "explain": "① H_a(s) = 1/(s²+s+1)，极点为 s = −0.5 ± j√3/2。\n脉冲响应不变法（h(n) = T·h_a(nT)，T = 2）：\nh_a(t) = (2/√3)e^{−t/2}sin(√3·t/2)u(t)\nh(n) = 2·(2/√3)e^{−n}sin(√3·n)u(n)\nH(z) = (4/√3)·e⁻¹·sin(√3)·z⁻¹ / [1 − 2e⁻¹cos(√3)z⁻¹ + e⁻²z⁻²]\n代入 e⁻¹ ≈ 0.3679、sin√3 ≈ 0.9870、cos√3 ≈ −0.1606：\nH(z) ≈ 0.8386z⁻¹/(1 + 0.1182z⁻¹ + 0.1353z⁻²)\n双线性变换法（T = 2 → s = (2/T)(1−z⁻¹)/(1+z⁻¹) = (1−z⁻¹)/(1+z⁻¹)）：\nH(z) = 1/[((1−z⁻¹)/(1+z⁻¹))² + (1−z⁻¹)/(1+z⁻¹) + 1]\n= (1+z⁻¹)²/[(1−z⁻¹)² + (1−z⁻¹)(1+z⁻¹) + (1+z⁻¹)²]\n= (1+2z⁻¹+z⁻²)/(3+z⁻²)\n② H_a(s) = 1/(2s²+3s+1) = 1/[(2s+1)(s+1)] = 1/(s+0.5) − 1/(s+1)，极点为 s = −0.5、s = −1。\n脉冲响应不变法：\nh_a(t) = (e^{−t/2} − e^{−t})u(t)\nh(n) = 2h_a(2n) = 2(e^{−n} − e^{−2n})u(n)\nH(z) = 2[1/(1−e⁻¹z⁻¹) − 1/(1−e⁻²z⁻¹)]\n双线性变换法：\nH(z) = 1/[2((1−z⁻¹)/(1+z⁻¹))² + 3(1−z⁻¹)/(1+z⁻¹) + 1]\n= (1+z⁻¹)²/[2(1−z⁻¹)² + 3(1−z⁻¹)(1+z⁻¹) + (1+z⁻¹)²]\n= (1+2z⁻¹+z⁻²)/(6−2z⁻¹)", "index": 8, "user_answer": ""}, {"sheet": "第6章 IIR滤波器设计", "type": "计算题", "body": "设计一个巴特沃斯低通滤波器，要求通带截止频率 fp = 6 kHz，通带最大衰减 ap = 3 dB，阻带截止频率 fs = 12 kHz，阻带最小衰减 as = 25 dB。求出滤波器归一化系统函数 G(p) 以及实际滤波器的 H_a(s)。", "options": [], "answer": "", "images": [], "subjective": true, "explain": "阶数 N：\nλs = fs/fp = 12/6 = 2\nN ≥ lg[(10^{as/10}−1)/(10^{ap/10}−1)]/[2lg(λs)]\n= lg[(10^2.5−1)/(10^0.3−1)]/(2lg2)\n= lg(315.23/0.9953)/0.6021 = lg(316.7)/0.6021\n≈ 2.5006/0.6021 ≈ 4.15，取 N = 5。\n3 dB 截止频率：ap = 3 dB 正好对应通带边沿，Ωc = Ωp = 2π×6000 ≈ 37699 rad/s。\n归一化系统函数（N = 5，左半平面极点 p_k = e^{jπ(1/2+(2k+1)/10)}，k = 0…4）：\nG(p) = 1/[(p+1)(p²+0.618p+1)(p²+1.618p+1)]\n实际滤波器（p = s/Ωc 代入）：\nH_a(s) = Ωc⁵/[(s+Ωc)(s²+0.618Ωc·s+Ωc²)(s²+1.618Ωc·s+Ωc²)]", "index": 9, "user_answer": ""}, {"sheet": "第六章作业", "type": "资料题", "body": "第六章作业（资料上传题）。", "options": [], "answer": "", "images": [], "subjective": true, "explain": "资料题：将第六章作业文件上传提交，由用户自行上传。", "index": 1, "user_answer": ""}, {"sheet": "第7章 FIR滤波器设计", "type": "单选题", "body": "用窗函数设计的线性相位 FIR 滤波器过渡带越窄越好，过渡带内、外波动越小越好，要求窗函数频谱：（ ）。", "options": [{"key": "A", "text": "主瓣宽度小，旁瓣面积小", "images": []}, {"key": "B", "text": "主瓣宽度小，旁瓣面积大", "images": []}, {"key": "C", "text": "主瓣宽度大，旁瓣面积小", "images": []}, {"key": "D", "text": "主瓣宽度大，旁瓣面积大", "images": []}], "answer": "A", "images": [], "explain": "主瓣宽度决定过渡带宽度（越窄越好）；旁瓣面积（相对幅度）决定通带、阻带波动（越小越好）。", "index": 3, "user_answer": ""}, {"sheet": "第7章 FIR滤波器设计", "type": "单选题", "body": "线性相位 FIR 滤波器的单位函数响应 h((N−1)/2) = 0，其 h(n) 为（ ）。", "options": [{"key": "A", "text": "单位函数响应奇对称，N 为奇数", "images": []}, {"key": "B", "text": "单位函数响应偶对称，N 为奇数", "images": []}, {"key": "C", "text": "单位函数响应奇对称，N 为偶数", "images": []}, {"key": "D", "text": "单位函数响应偶对称，N 为偶数", "images": []}], "answer": "A", "images": [], "explain": "第 III 类线性相位 FIR：h(n) 奇对称且 N 为奇数，中心点 h((N−1)/2) = 0。N 为偶数时 (N−1)/2 不是整数，h((N−1)/2) 无定义。", "index": 4, "user_answer": ""}, {"sheet": "第7章 FIR滤波器设计", "type": "单选题", "body": "FIR 滤波器（ ）。", "options": [{"key": "A", "text": "总是稳定", "images": []}, {"key": "B", "text": "非递归", "images": []}, {"key": "C", "text": "无相位失真", "images": []}], "answer": "A", "images": [], "explain": "FIR 的 h(n) 有限长，系统函数只有零点，任何有限长脉冲响应系统都稳定。“非递归”只是常用实现结构；“无相位失真”需满足线性相位条件。", "index": 5, "user_answer": ""}, {"sheet": "第7章 FIR滤波器设计", "type": "单选题", "body": "在线性相位 FIR 滤波器的窗函数设计法中，当窗型不变而点数增加时，FIR 滤波器幅频特性的（ ）。", "options": [{"key": "A", "text": "过渡带变窄，带内外波动振幅不变", "images": []}, {"key": "B", "text": "过渡带变宽，带内外波动振幅变大", "images": []}, {"key": "C", "text": "过渡带变窄，带内外波动振幅变小", "images": []}], "answer": "A", "images": [], "explain": "窗函数主瓣宽度随点数 N 增大而变窄 → 过渡带变窄；旁瓣相对幅度由窗型决定、与 N 无关 → 波动振幅不变。", "index": 6, "user_answer": ""}, {"sheet": "第7章 FIR滤波器设计", "type": "判断题", "body": "线性相位滤波器的 h(n) 一定是无限长单位脉冲响应。", "options": [{"key": "A", "text": "对", "images": []}, {"key": "B", "text": "错", "images": []}], "answer": "B", "images": [], "explain": "线性相位滤波器可以是 FIR（有限长），例如线性相位 FIR 滤波器；也可以是 IIR（如 Bessel 滤波器）。", "index": 7, "user_answer": ""}, {"sheet": "第7章 FIR滤波器设计", "type": "判断题", "body": "线性相位 FIR 滤波器的结构中存在反馈。", "options": [{"key": "A", "text": "对", "images": []}, {"key": "B", "text": "错", "images": []}], "answer": "B", "images": [], "explain": "FIR 直接型无反馈回路，输出只由输入及其延时加权求和得到。", "index": 8, "user_answer": ""}, {"sheet": "第7章 FIR滤波器设计", "type": "判断题", "body": "FFT 可用来计算 IIR 滤波器，以减少运算量。", "options": [{"key": "A", "text": "对", "images": []}, {"key": "B", "text": "错", "images": []}], "answer": "B", "images": [], "explain": "IIR 是递归结构，输出依赖过去的输出，无法用 FFT（快速卷积）直接计算。FFT 用于加速 FIR 滤波。", "index": 9, "user_answer": ""}];
+const STORE_KEY = 'dsp-practice-v1';
+
+/* ---------- 数据整理 ---------- */
+function qid(q) { return q.sheet + '|' + q.index; }
+const SHEET_ORDER = [];
+const BY_SHEET = {};
+for (const q of DATA) {
+  if (!BY_SHEET[q.sheet]) { BY_SHEET[q.sheet] = []; SHEET_ORDER.push(q.sheet); }
+  BY_SHEET[q.sheet].push(q);
+}
+
+/* 章节分组：按章号归并，无章号的归入课堂练习 */
+const CARD_ALIAS = {
+  '2022-第1章-时延--练习题': '第1章 时延',
+  '2023-第3章最小帧长-练习题': '第3章 最小帧长',
+  '2022-第3章CRC-练习题': '第3章 CRC',
+  '2021-TCP序号-练习题': 'TCP 序号',
+  '2024-运输层-流量控制-练习题': '运输层 流量控制'
+};
+const CHAPTERS = [];
+for (const s of SHEET_ORDER) {
+  const m = s.match(/^(第\d+章)\s*(.*?)(?:作业|课后测试题)/)
+         || s.match(/^(第\d+章)\s*(.+)$/);
+  const chapter = m ? m[1] : '课堂练习';
+  const title = m ? (m[2] || '').trim() : '课堂练习';
+  let c = CHAPTERS.find(x => x.chapter === chapter);
+  if (!c) { c = { chapter, title, sheets: [] }; CHAPTERS.push(c); }
+  else if (c.title === '' && title !== '') { c.title = title; }
+  c.sheets.push(s);
+}
+
+/* ---------- 存储：身份 = 名字#4位随机码，键用哈希加盐 ---------- */
+const USER_KEY = 'dsp-current-user';
+const IDX_KEY = 'dsp-idx';
+const SALT = 'dsp-2026';
+function hashKey(s) {
+  let h = 0x811c9dc5;
+  const str = s + '|' + SALT;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return ('0000000' + (h >>> 0).toString(16)).slice(-8);
+}
+function baseOf(id) { return (id || '').split('#')[0]; }
+let idx = {};
+try { idx = JSON.parse(localStorage.getItem(IDX_KEY) || '{}'); } catch (e) { idx = {}; }
+function saveIdx() { localStorage.setItem(IDX_KEY, JSON.stringify(idx)); }
+function storeKey(id) { return STORE_KEY + ':p:' + hashKey(id); }
+
+function migrateLegacy() {
+  const moved = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (!k || !k.startsWith(STORE_KEY + ':') || k.startsWith(STORE_KEY + ':p:')) continue;
+    const name = k.slice((STORE_KEY + ':').length);
+    if (!name) continue;
+    const code = Math.random().toString(36).slice(2, 6);
+    const newId = name + '#' + code;
+    localStorage.setItem(storeKey(newId), localStorage.getItem(k));
+    localStorage.removeItem(k);
+    moved[name] = newId;
+  }
+  const names = Object.keys(moved);
+  if (names.length && !localStorage.getItem(USER_KEY)) {
+    localStorage.setItem(USER_KEY, moved[names[0]]);
+  }
+}
+migrateLegacy();
+let userName = localStorage.getItem(USER_KEY) || '';
+
+let store = {};
+function loadStore() {
+  store = {};
+  try { store = JSON.parse(localStorage.getItem(storeKey(userName)) || '{}'); } catch (e) { store = {}; }
+  if (!store.wrong) store.wrong = {};
+  // 旧版错题格式 1 → {count: 0}
+  for (const k of Object.keys(store.wrong)) {
+    if (typeof store.wrong[k] !== 'object') store.wrong[k] = { count: 0 };
+  }
+}
+function saveStore() { localStorage.setItem(storeKey(userName), JSON.stringify(store)); }
+
+/* ---------- 登录 ---------- */
+function applyUser(id) {
+  userName = id;
+  localStorage.setItem(USER_KEY, id);
+  const b = baseOf(id);
+  if (!idx[b]) idx[b] = [];
+  if (!idx[b].includes(id)) idx[b].push(id);
+  saveIdx();
+  $('identChoices').classList.add('hidden');
+  loadStore();
+  sel = {};
+  if (store.sel) {
+    for (const [s, idxs] of Object.entries(store.sel)) sel[s] = new Set(idxs);
+  }
+  renderHome();
+  $('userNameInput').value = userName;
+}
+function renderIdentChoices(name, list) {
+  const box = $('identChoices');
+  box.innerHTML = '';
+  box.classList.remove('hidden');
+  for (const id of list) {
+    const b = document.createElement('button');
+    b.className = 'back-btn';
+    b.textContent = '进入 ' + id;
+    b.addEventListener('click', () => applyUser(id));
+    box.appendChild(b);
+  }
+  const nb = document.createElement('button');
+  nb.className = 'back-btn';
+  nb.textContent = '我是新人，新建身份';
+  nb.addEventListener('click', () => {
+    applyUser(name + '#' + Math.random().toString(36).slice(2, 6));
+    toast('新身份已创建，请记住：' + userName);
+  });
+  box.appendChild(nb);
+}
+function login(input) {
+  const name = (input || '').trim();
+  if (!name) { toast('输入名字'); return; }
+  if (name.includes('#')) {
+    applyUser(name);
+    return;
+  }
+  const list = idx[name] || [];
+  if (!list.length) {
+    applyUser(name + '#' + Math.random().toString(36).slice(2, 6));
+    toast('新身份已创建，请记住：' + userName);
+    return;
+  }
+  if (list.length === 1) {
+    applyUser(list[0]);
+    return;
+  }
+  renderIdentChoices(name, list);
+}
+loadStore();
+
+/* ---------- 状态 ---------- */
+let quiz = [];        // 当前题目队列
+let pos = 0;
+let correctCount = 0;
+let judged = false;
+let mode = 'seq';
+let qmode = 'practice';
+let optShuffle = false;
+let sel = {};         // 已选题：{题库名: Set(题号)}
+let pickerMode = '';  // 选择页来源：题库名 或 'wrong'
+let curAnswer = '';   // 本题展示用的正确选项字母（乱序后重排）
+let curOpts = [];     // 本题渲染的选项 [{key, orig, text, images}]
+let sessionAnswers = {};  // 本次练习作答记录
+let sessionOrig = {};     // 本次练习作答的原始选项字母
+
+/* ---------- 工具 ---------- */
+const $ = id => document.getElementById(id);
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+/* ---------- 选题集合 ---------- */
+function selCount() {
+  return Object.values(sel).reduce((s, set) => s + set.size, 0);
+}
+function sheetSelState(s) {
+  const set = sel[s];
+  if (!set || set.size === 0) return 'off';
+  return set.size === BY_SHEET[s].length ? 'on' : 'partial';
+}
+function toggleWholeSheet(s) {
+  const state = sheetSelState(s);
+  if (state === 'on') delete sel[s];
+  else sel[s] = new Set(BY_SHEET[s].map(q => q.index));
+  saveStore();
+  updatePickCount();
+  refreshChip(s);
+}
+function refreshChip(s) {
+  const chip = document.querySelector('.chip[data-sheet="' + s + '"]');
+  if (!chip) return;
+  const state = sheetSelState(s);
+  chip.classList.remove('on', 'partial');
+  if (state !== 'off') chip.classList.add(state);
+  chip.setAttribute('aria-pressed', state !== 'off');
+  chip.closest('.stack-bar').classList.toggle(
+    'on', chip.closest('.stack-bar').querySelectorAll('.chip.on, .chip.partial').length > 0);
+}
+
+/* ---------- 首页 ---------- */
+function renderHome() {
+  $('totalCount').textContent = DATA.length;
+  $('userNameInput').value = userName || '';
+  const stackEl = $('stack');
+  stackEl.innerHTML = '';
+  for (const c of CHAPTERS) {
+    const bar = document.createElement('div');
+    bar.className = 'stack-bar';
+    const label = document.createElement('div');
+    label.className = 'stack-label';
+    const chap = document.createElement('span');
+    chap.className = 'stack-chapter';
+    chap.innerHTML = '<span class="mono">' + c.chapter + '</span>';
+    const nm = document.createElement('span');
+    nm.className = 'stack-name';
+    nm.textContent = c.title;
+    label.appendChild(chap); label.appendChild(nm);
+    const toggles = document.createElement('div');
+    toggles.className = 'stack-toggles';
+    for (const s of c.sheets) {
+      const n = BY_SHEET[s].length;
+      const sub = CARD_ALIAS[s] || s.replace(/^第\d+章\s*/, '') || (s.includes('课后测试') ? '课后测试' : '作业');
+      const wrap = document.createElement('span');
+      wrap.style.display = 'inline-flex';
+      wrap.style.gap = '4px';
+      const b = document.createElement('button');
+      b.className = 'chip';
+      b.dataset.sheet = s;
+      b.setAttribute('aria-pressed', 'false');
+      b.innerHTML = sub + ' <span class="mono">' + n + '</span>';
+      b.addEventListener('click', () => toggleWholeSheet(s));
+      const pick = document.createElement('button');
+      pick.className = 'chip-sel';
+      pick.textContent = '选题';
+      pick.title = '逐题选择';
+      pick.addEventListener('click', () => openPicker(s));
+      wrap.appendChild(b); wrap.appendChild(pick);
+      toggles.appendChild(wrap);
+    }
+    bar.appendChild(label); bar.appendChild(toggles);
+    stackEl.appendChild(bar);
+  }
+  if (store.sel) {
+    sel = {};
+    for (const [s, idxs] of Object.entries(store.sel)) {
+      sel[s] = new Set(idxs);
+    }
+  }
+  for (const s of SHEET_ORDER) refreshChip(s);
+  if (store.mode === 'rand') setMode('rand');
+  if (store.qmode === 'test') setQmode('test');
+  if (store.optShuffle) {
+    optShuffle = true;
+    $('optShuffleBtn').classList.add('on');
+    $('optShuffleBtn').setAttribute('aria-pressed', 'true');
+  }
+  updatePickCount();
+  $('wrongCount').textContent = Object.keys(store.wrong).length || '';
+}
+
+function updatePickCount() {
+  const n = selCount();
+  $('pickCount').textContent = n;
+  $('startBtn').disabled = n === 0;
+  $('startBtn').innerHTML = '<span class="led"></span>' +
+    (qmode === 'test' ? '开始测试' : '开始练习');
+  const dc = $('drawCount');
+  dc.max = n;
+  if (Number(dc.value) > n && n > 0) dc.value = Math.min(10, n);
+  $('drawBtn').disabled = n === 0;
+}
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('#modePick button').forEach(b =>
+    b.classList.toggle('on', b.dataset.mode === m));
+}
+function setQmode(m) {
+  qmode = m;
+  document.querySelectorAll('#qmodePick button').forEach(b =>
+    b.classList.toggle('on', b.dataset.qmode === m));
+  $('drawRow').classList.toggle('hidden', m !== 'test');
+  updatePickCount();
+}
+$('modePick').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  setMode(b.dataset.mode);
+});
+$('qmodePick').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  setQmode(b.dataset.qmode);
+});
+$('optShuffleBtn').addEventListener('click', () => {
+  optShuffle = !optShuffle;
+  $('optShuffleBtn').classList.toggle('on', optShuffle);
+  $('optShuffleBtn').setAttribute('aria-pressed', optShuffle);
+  store.optShuffle = optShuffle; saveStore();
+});
+$('switchUserBtn').addEventListener('click', () => {
+  login($('userNameInput').value);
+});
+$('userNameInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') login($('userNameInput').value);
+});
+$('drawBtn').addEventListener('click', () => {
+  if (!selCount()) { toast('请先选题'); return; }
+  const n = Math.max(1, Math.min(Number($('drawCount').value) || 1, selCount()));
+  const pool = [];
+  for (const s of SHEET_ORDER) {
+    const set = sel[s];
+    if (!set || !set.size) continue;
+    for (const q of BY_SHEET[s]) {
+      if (set.has(q.index)) pool.push(q);
+    }
+  }
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  quiz = pool.slice(0, n);
+  beginQuizScreen();
+});
+
+/* ---------- 逐题选择页 ---------- */
+function openPicker(sheet) {
+  pickerMode = sheet;
+  $('home').classList.add('hidden');
+  $('picker').classList.remove('hidden');
+  $('pickerTitle').textContent = sheet === 'wrong' ? '错题本' : sheet;
+  renderPickList();
+}
+function pickerQuestions() {
+  if (pickerMode === 'wrong') {
+    return DATA.filter(q => store.wrong[qid(q)]);
+  }
+  return BY_SHEET[pickerMode] || [];
+}
+function renderPickList() {
+  const list = $('pickList');
+  list.innerHTML = '';
+  const qs = pickerQuestions();
+  if (!qs.length) {
+    const empty = document.createElement('div');
+    empty.className = 'pick-item';
+    empty.style.cursor = 'default';
+    empty.innerHTML = '<span class="pick-text">还没有错题</span>';
+    list.appendChild(empty);
+    $('pickerToggleBtn').textContent = '全选';
+    return;
+  }
+  const allOn = qs.every(q => (sel[q.sheet] || new Set()).has(q.index));
+  $('pickerToggleBtn').textContent = allOn ? '全不选' : '全选';
+  for (const q of qs) {
+    const row = document.createElement('div');
+    row.className = 'pick-item';
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = (sel[q.sheet] || new Set()).has(q.index);
+    cb.addEventListener('change', () => {
+      if (cb.checked) {
+        if (!sel[q.sheet]) sel[q.sheet] = new Set();
+        sel[q.sheet].add(q.index);
+      } else if (sel[q.sheet]) {
+        sel[q.sheet].delete(q.index);
+        if (!sel[q.sheet].size) delete sel[q.sheet];
+      }
+      row.classList.toggle('on', cb.checked);
+      saveStore();
+      if (pickerMode !== 'wrong') refreshChip(q.sheet);
+    });
+    row.addEventListener('click', e => {
+      if (e.target !== cb) cb.click();
+    });
+    const num = document.createElement('span');
+    num.className = 'pick-num mono';
+    num.textContent = q.index + '.';
+    const txt = document.createElement('span');
+    txt.className = 'pick-text';
+    txt.textContent = (q.body || '').slice(0, 42);
+    row.appendChild(cb); row.appendChild(num); row.appendChild(txt);
+    row.classList.toggle('on', cb.checked);
+    list.appendChild(row);
+  }
+}
+$('pickerToggleBtn').addEventListener('click', () => {
+  const qs = pickerQuestions();
+  if (!qs.length) return;
+  const allOn = qs.every(q => (sel[q.sheet] || new Set()).has(q.index));
+  for (const q of qs) {
+    if (allOn) {
+      if (sel[q.sheet]) sel[q.sheet].delete(q.index);
+      if (sel[q.sheet] && !sel[q.sheet].size) delete sel[q.sheet];
+    } else {
+      if (!sel[q.sheet]) sel[q.sheet] = new Set();
+      sel[q.sheet].add(q.index);
+    }
+  }
+  saveStore();
+  if (pickerMode !== 'wrong') refreshChip(pickerMode);
+  renderPickList();
+});
+$('pickerBackBtn').addEventListener('click', () => {
+  $('picker').classList.add('hidden');
+  $('home').classList.remove('hidden');
+  updatePickCount();
+});
+$('pickerDoneBtn').addEventListener('click', () => {
+  $('picker').classList.add('hidden');
+  $('home').classList.remove('hidden');
+  updatePickCount();
+});
+
+/* ---------- 出题 ---------- */
+function buildQuizFromSel(shuffle) {
+  quiz = [];
+  for (const s of SHEET_ORDER) {
+    const set = sel[s];
+    if (!set || !set.size) continue;
+    for (const q of BY_SHEET[s]) {
+      if (set.has(q.index)) quiz.push(q);
+    }
+  }
+  if (shuffle) {
+    for (let i = quiz.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [quiz[i], quiz[j]] = [quiz[j], quiz[i]];
+    }
+  }
+}
+
+function beginQuizScreen() {
+  if (!quiz.length) { toast('没有题目'); return; }
+  pos = 0; correctCount = 0; sessionAnswers = {}; sessionOrig = {};
+  $('home').classList.add('hidden');
+  $('picker').classList.add('hidden');
+  $('result').classList.add('hidden');
+  $('quiz').classList.remove('hidden');
+  renderQuestion();
+}
+
+function startQuiz(shuffle) {
+  buildQuizFromSel(shuffle);
+  beginQuizScreen();
+}
+
+$('startBtn').addEventListener('click', () => {
+  if (!selCount()) { toast('请先选题'); return; }
+  store.sel = {};
+  for (const [s, set] of Object.entries(sel)) store.sel[s] = [...set];
+  store.mode = mode; store.qmode = qmode; saveStore();
+  startQuiz(mode === 'rand');
+});
+$('wrongBookBtn').addEventListener('click', () => {
+  if (!Object.keys(store.wrong).length) { toast('还没有错题'); return; }
+  openPicker('wrong');
+});
+
+/* ---------- 答题 ---------- */
+function renderQuestion() {
+  const q = quiz[pos];
+  judged = false;
+  $('quizMeta').textContent = q.sheet;
+  $('quizPos').textContent = (pos + 1) + ' / ' + quiz.length;
+  $('barFill').style.width = ((pos) / quiz.length * 100) + '%';
+  $('qNo').textContent = '第 ' + q.index + ' 题';
+  $('qType').textContent = q.type;
+  $('qBody').textContent = q.body;
+  document.querySelectorAll('.q-img').forEach(el => el.remove());
+  if (q.images && q.images.length) {
+    for (const src of q.images) {
+      const img = document.createElement('img');
+      img.className = 'q-img';
+      img.src = src;
+      img.alt = '题目图片';
+      $('qBody').insertAdjacentElement('afterend', img);
+    }
+  }
+  const optsEl = $('opts');
+  optsEl.innerHTML = '';
+  if (q.type === '填空题') {
+    const n = Array.isArray(q.answer) ? q.answer.length : 0;
+    for (let i = 0; i < n; i++) {
+      const row = document.createElement('div');
+      row.className = 'fill-row';
+      const lab = document.createElement('span');
+      lab.className = 'fill-label';
+      lab.textContent = '填空' + (i + 1);
+      const inp = document.createElement('input');
+      inp.className = 'fill-input';
+      inp.type = 'text';
+      inp.autocomplete = 'off';
+      inp.spellcheck = false;
+      inp.dataset.i = i;
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') submitFill(); });
+      row.appendChild(lab); row.appendChild(inp);
+      optsEl.appendChild(row);
+    }
+    optsEl.querySelector('.fill-input').focus();
+  } else {
+    let opts = q.options.map(o => Object.assign({}, o));
+    let ansKey = q.answer;
+    if (optShuffle) {
+      for (let i = opts.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [opts[i], opts[j]] = [opts[j], opts[i]];
+      }
+      const KEYS = 'ABCDEFGH';
+      const idx = opts.findIndex(o => o.key === q.answer);
+      opts = opts.map((o, i) => Object.assign({}, o, { key: KEYS[i], orig: o.key }));
+      if (idx >= 0) ansKey = KEYS[idx];
+    }
+    curAnswer = ansKey;
+    curOpts = opts;
+    opts.forEach((o, i) => {
+      const key = o.key || String(i);
+      const b = document.createElement('button');
+      b.className = 'opt';
+      b.dataset.key = key;
+      b.innerHTML = '<span class="opt-key">' + key + '</span>' + escapeHtml(o.text || '');
+      if (o.images && o.images.length) {
+        for (const src of o.images) {
+          b.innerHTML += '<img class="opt-img" src="' + src + '" alt="">';
+        }
+      }
+      b.addEventListener('click', () => choose(key));
+      optsEl.appendChild(b);
+    });
+  }
+  if (q.subjective) {
+    const doneBtn = document.createElement('button');
+    doneBtn.className = 'opt done-btn';
+    doneBtn.textContent = '做完了，查看解析';
+    doneBtn.addEventListener('click', subjectiveDone);
+    optsEl.appendChild(doneBtn);
+  }
+  $('feedback').classList.add('hidden');
+  $('nextBtn').classList.add('hidden');
+  $('addWrongBtn').classList.add('hidden');
+  const ex = document.getElementById('explainBox');
+  if (ex) ex.remove();
+  const hint = document.querySelector('.key-hint');
+  hint.textContent = q.type === '填空题'
+    ? '输入答案后回车提交 · 再回车下一题'
+    : '键盘 1–6 选答 · 回车下一题';
+  window.scrollTo(0, 0);
+}
+
+function escapeHtml(s) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function showExplain(q) {
+  if (!q.explain) return;
+  const div = document.createElement('div');
+  div.className = 'explain';
+  div.id = 'explainBox';
+  div.innerHTML = '<span class="explain-label">解析</span>' + escapeHtml(q.explain).replace(/\n/g, '<br>');
+  const nextRow = $('nextBtn').closest('.next-row');
+  nextRow.insertAdjacentElement('beforebegin', div);
+}
+
+function finishJudge(ok, correctText) {
+  const id = qid(quiz[pos]);
+  if (ok) {
+    correctCount++;
+    if (store.wrong[id]) {
+      store.wrong[id].count = (store.wrong[id].count || 0) + 1;
+      if (store.wrong[id].count >= 3) {
+        delete store.wrong[id];
+        toast('连续 3 次答对，已移出错题本');
+      }
+    }
+  } else {
+    store.wrong[id] = { count: 0 };
+  }
+  saveStore();
+  $('barFill').style.width = ((pos + 1) / quiz.length * 100) + '%';
+  if (qmode === 'test') {
+    if (pos + 1 < quiz.length) { pos++; renderQuestion(); }
+    else showResult();
+    return;
+  }
+  const fb = $('feedback');
+  fb.classList.remove('hidden', 'good', 'bad');
+  if (ok) {
+    fb.textContent = '回答正确';
+    fb.classList.add('good');
+  } else {
+    fb.textContent = '回答错误，正确答案：' + correctText;
+    fb.classList.add('bad');
+  }
+  showExplain(quiz[pos]);
+  $('addWrongBtn').classList.toggle('hidden',
+    qmode !== 'practice' || !!store.wrong[id]);
+  $('nextBtn').classList.remove('hidden');
+  $('nextBtn').textContent = pos + 1 < quiz.length ? '下一题' : '查看结果';
+}
+
+function subjectiveDone() {
+  if (judged) return;
+  judged = true;
+  const q = quiz[pos];
+  sessionAnswers[qid(q)] = 'done';
+  correctCount++;
+  $('barFill').style.width = ((pos + 1) / quiz.length * 100) + '%';
+  const fb = $('feedback');
+  fb.classList.remove('hidden', 'good', 'bad');
+  fb.textContent = '已完成，解析如下';
+  fb.classList.add('good');
+  showExplain(q);
+  $('addWrongBtn').classList.add('hidden');
+  $('nextBtn').classList.remove('hidden');
+  $('nextBtn').textContent = pos + 1 < quiz.length ? '下一题' : '查看结果';
+}
+
+function choose(key) {
+  if (judged) return;
+  judged = true;
+  const q = quiz[pos];
+  sessionAnswers[qid(q)] = key;
+  const opt = curOpts.find(o => o.key === key);
+  sessionOrig[qid(q)] = opt ? (opt.orig || opt.key) : key;
+  const ok = key === curAnswer;
+  if (qmode !== 'test') {
+    document.querySelectorAll('.opt').forEach(b => {
+      b.disabled = true;
+      if (b.dataset.key === curAnswer) b.classList.add('right');
+    });
+    if (!ok) {
+      document.querySelector('.opt[data-key="' + key + '"]').classList.add('wrong');
+    }
+  }
+  finishJudge(ok, curAnswer);
+}
+
+function submitFill() {
+  if (judged) return;
+  const q = quiz[pos];
+  const inputs = document.querySelectorAll('.fill-input');
+  if (!inputs.length) return;
+  let ok = true;
+  const given = [];
+  const correct = [];
+  inputs.forEach(inp => {
+    const i = Number(inp.dataset.i);
+    const val = inp.value.trim();
+    given.push(val);
+    const accepts = Array.isArray(q.answer) ? (q.answer[i] || []) : [];
+    correct.push(accepts.join('/'));
+    const hit = accepts.some(a => String(a).trim().toLowerCase() === val.toLowerCase());
+    if (qmode !== 'test') {
+      inp.disabled = true;
+      if (hit) inp.classList.add('right');
+      else { ok = false; inp.classList.add('wrong'); }
+    } else if (!hit) {
+      ok = false;
+    }
+  });
+  judged = true;
+  sessionAnswers[qid(q)] = given.join(';');
+  finishJudge(ok, correct.join('；'));
+}
+
+function next() {
+  if (!judged) return;
+  if (pos + 1 < quiz.length) { pos++; renderQuestion(); }
+  else showResult();
+}
+$('nextBtn').addEventListener('click', next);
+$('addWrongBtn').addEventListener('click', () => {
+  const id = qid(quiz[pos]);
+  store.wrong[id] = { count: 0 };
+  saveStore();
+  $('addWrongBtn').classList.add('hidden');
+  toast('已加入错题本');
+});
+
+/* ---------- 结果 ---------- */
+function showResult() {
+  $('quiz').classList.add('hidden');
+  $('result').classList.remove('hidden');
+  const total = quiz.length;
+  const pct = Math.round(correctCount / total * 100);
+  $('resultTitle').textContent = qmode === 'test' ? '测试完成' : '练习完成';
+  $('resultPct').textContent = pct + '%';
+  $('resultSub').textContent = '答对 ' + correctCount + ' / ' + total + ' 题';
+  const wrongQs = quiz.filter(q => store.wrong[qid(q)]);
+  const ww = $('wrongListWrap'), wl = $('wrongList');
+  if (wrongQs.length) {
+    ww.classList.remove('hidden');
+    wl.innerHTML = '';
+    for (const q of wrongQs) {
+      const div = document.createElement('div');
+      div.className = 'wrong-item';
+      let htmlStr = '<span class="mono">' + q.index + '.</span> ' + escapeHtml(q.body) +
+        '<br><span class="wb">你的答案 </span><span class="ans-bad">' + escapeHtml(pickedOf(q)) +
+        '</span><span class="wb"> · 正确答案 </span><span class="ans-good">' + escapeHtml(q.answer) + '</span>';
+      if (q.explain) {
+        htmlStr += '<br><span class="wb">解析 </span>' + escapeHtml(q.explain).replace(/\n/g, '<br>');
+      }
+      div.innerHTML = htmlStr;
+      wl.appendChild(div);
+    }
+  } else {
+    ww.classList.add('hidden');
+  }
+}
+
+function pickedOf(q) {
+  return sessionOrig[qid(q)] || sessionAnswers[qid(q)] || '未作答';
+}
+$('againBtn').addEventListener('click', () => {
+  startQuiz(mode === 'rand');
+});
+$('onlyWrongBtn').addEventListener('click', () => {
+  if (!Object.keys(store.wrong).length) { toast('没有错题'); return; }
+  $('result').classList.add('hidden');
+  openPicker('wrong');
+});
+$('homeBtn').addEventListener('click', goHome);
+$('backBtn').addEventListener('click', goHome);
+
+function goHome() {
+  $('quiz').classList.add('hidden');
+  $('result').classList.add('hidden');
+  $('picker').classList.add('hidden');
+  $('home').classList.remove('hidden');
+  $('wrongCount').textContent = Object.keys(store.wrong).length || '';
+  updatePickCount();
+}
+
+/* ---------- 键盘 ---------- */
+document.addEventListener('keydown', e => {
+  if ($('quiz').classList.contains('hidden')) return;
+  if (!judged && /^[1-6]$/.test(e.key) && e.target.tagName !== 'INPUT') {
+    const idx = Number(e.key) - 1;
+    const b = document.querySelectorAll('.opt')[idx];
+    if (b && !b.disabled) choose(b.dataset.key);
+  } else if (e.key === 'Enter' && judged && e.target.tagName !== 'INPUT') {
+    next();
+  }
+});
+
+renderHome();
+
+/* 离线缓存：仅在 http/https 下注册，file:// 打开时自动跳过 */
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
