@@ -814,7 +814,7 @@ function renderQuestion() {
       lab.className = 'fill-label';
       lab.textContent = '填空' + (i + 1);
       const inp = document.createElement('input');
-      inp.className = 'fill-input';
+      inp.className = 'fill-input fill-ans';
       inp.type = 'text';
       inp.autocomplete = 'off';
       inp.spellcheck = false;
@@ -969,7 +969,7 @@ function choose(key) {
 function submitFill() {
   if (judged) return;
   const q = quiz[pos];
-  const inputs = document.querySelectorAll('.fill-input');
+  const inputs = document.querySelectorAll('.fill-ans');
   if (!inputs.length) return;
   let ok = true;
   const given = [];
