@@ -978,7 +978,8 @@ function submitFill() {
     const i = Number(inp.dataset.i);
     const val = inp.value.trim();
     given.push(val);
-    const accepts = Array.isArray(q.answer) ? (q.answer[i] || []) : [];
+    const raw = Array.isArray(q.answer) ? q.answer[i] : null;
+    const accepts = Array.isArray(raw) ? raw : (raw == null ? [] : [raw]);
     correct.push(accepts.join('/'));
     const hit = accepts.some(a => String(a).trim().toLowerCase() === val.toLowerCase());
     if (qmode !== 'test') {
