@@ -60,6 +60,11 @@
   }
   .home-sub { color: var(--muted); font-size: 13px; }
   .stack { margin: 0 0 22px; }
+  .stack-section {
+    margin: 18px 0 8px; padding-left: 4px;
+    font-size: 15px; font-weight: 600; letter-spacing: 2px;
+    color: var(--accent);
+  }
   .stack-bar {
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
     background: var(--surface);
@@ -359,10 +364,15 @@ const CARD_ALIAS = {
 };
 const CHAPTERS = [];
 for (const s of SHEET_ORDER) {
-  const m = s.match(/^(第\d+章)\s*(.*?)(?:作业|课后测试题)/)
-         || s.match(/^(第\d+章)\s*(.+)$/);
-  const chapter = m ? m[1] : '课堂练习';
-  const title = m ? (m[2] || '').trim() : '课堂练习';
+  const sy = s.match(/^教学大纲[·]第(\d+)章\s*(.*)$/);
+  let chapter, title;
+  if (sy) { chapter = '教学大纲·第' + sy[1] + '章'; title = sy[2].trim(); }
+  else {
+    const m = s.match(/^(第\d+章)\s*(.*?)(?:作业|课后测试题)/)
+           || s.match(/^(第\d+章)\s*(.+)$/);
+    chapter = m ? m[1] : '课堂练习';
+    title = m ? (m[2] || '').trim() : '课堂练习';
+  }
   let c = CHAPTERS.find(x => x.chapter === chapter);
   if (!c) { c = { chapter, title, sheets: [] }; CHAPTERS.push(c); }
   else if (c.title === '' && title !== '') { c.title = title; }
@@ -535,14 +545,23 @@ function renderHome() {
   $('userNameInput').value = userName || '';
   const stackEl = $('stack');
   stackEl.innerHTML = '';
+  let syHeaderShown = false;
   for (const c of CHAPTERS) {
+    const isSy = c.chapter.startsWith('教学大纲');
+    if (isSy && !syHeaderShown) {
+      const hdr = document.createElement('div');
+      hdr.className = 'stack-section';
+      hdr.textContent = '教学大纲';
+      stackEl.appendChild(hdr);
+      syHeaderShown = true;
+    }
     const bar = document.createElement('div');
     bar.className = 'stack-bar';
     const label = document.createElement('div');
     label.className = 'stack-label';
     const chap = document.createElement('span');
     chap.className = 'stack-chapter';
-    chap.innerHTML = '<span class="mono">' + c.chapter + '</span>';
+    chap.innerHTML = '<span class="mono">' + (isSy ? c.chapter.replace(/^教学大纲[·]/, '') : c.chapter) + '</span>';
     const nm = document.createElement('span');
     nm.className = 'stack-name';
     nm.textContent = c.title;
@@ -551,7 +570,7 @@ function renderHome() {
     toggles.className = 'stack-toggles';
     for (const s of c.sheets) {
       const n = BY_SHEET[s].length;
-      const sub = CARD_ALIAS[s] || s.replace(/^第\d+章\s*/, '') || (s.includes('课后测试') ? '课后测试' : '作业');
+      const sub = isSy ? '课后习题' : (CARD_ALIAS[s] || s.replace(/^第\d+章\s*/, '') || (s.includes('课后测试') ? '课后测试' : '作业'));
       const wrap = document.createElement('span');
       wrap.style.display = 'inline-flex';
       wrap.style.gap = '4px';
@@ -787,7 +806,7 @@ $('wrongBookBtn').addEventListener('click', () => {
 function renderQuestion() {
   const q = quiz[pos];
   judged = false;
-  $('quizMeta').textContent = q.sheet;
+  $('quizMeta').textContent = q.sheet.startsWith('教学大纲') ? q.sheet.replace(/^教学大纲[·]/, '教学大纲 · ') : q.sheet;
   $('quizPos').textContent = (pos + 1) + ' / ' + quiz.length;
   $('barFill').style.width = ((pos) / quiz.length * 100) + '%';
   $('qNo').textContent = '第 ' + q.index + ' 题';
