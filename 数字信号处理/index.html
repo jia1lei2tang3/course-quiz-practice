@@ -197,6 +197,8 @@
   .fill-input:focus { outline: none; border-color: var(--accent); }
   .fill-input.right { border-color: var(--good); background: var(--good-dim); }
   .fill-input.wrong { border-color: var(--bad); background: var(--bad-dim); }
+  .fill-submit { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; margin-top: 6px; min-width: 120px; }
+  .fill-submit:disabled { opacity: 0.55; cursor: default; }
   .next-row { text-align: right; }
   .next-btn { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; min-width: 110px; }
   .key-hint { color: var(--muted); font-size: 12px; margin-top: 14px; text-align: center; }
@@ -309,7 +311,7 @@
         <button class="add-wrong-btn hidden" id="addWrongBtn">加入错题</button>
         <button class="next-btn hidden" id="nextBtn">下一题</button>
       </div>
-      <div class="key-hint">键盘 1–6 选答 · 回车下一题</div>
+      <div class="key-hint">点击选项作答 · 用按钮提交与进入下一题</div>
     </div>
   </section>
 
@@ -628,9 +630,6 @@ $('optShuffleBtn').addEventListener('click', () => {
 $('switchUserBtn').addEventListener('click', () => {
   login($('userNameInput').value);
 });
-$('userNameInput').addEventListener('keydown', e => {
-  if (e.key === 'Enter') login($('userNameInput').value);
-});
 $('drawBtn').addEventListener('click', () => {
   if (!selCount()) { toast('请先选题'); return; }
   const n = Math.max(1, Math.min(Number($('drawCount').value) || 1, selCount()));
@@ -820,10 +819,15 @@ function renderQuestion() {
       inp.autocomplete = 'off';
       inp.spellcheck = false;
       inp.dataset.i = i;
-      inp.addEventListener('keydown', e => { if (e.key === 'Enter') submitFill(); });
       row.appendChild(lab); row.appendChild(inp);
       optsEl.appendChild(row);
     }
+    const sub = document.createElement('button');
+    sub.className = 'fill-submit';
+    sub.id = 'fillSubmitBtn';
+    sub.textContent = '提交答案';
+    sub.addEventListener('click', submitFill);
+    optsEl.appendChild(sub);
     optsEl.querySelector('.fill-input').focus();
   } else {
     let opts = q.options.map(o => Object.assign({}, o));
@@ -869,8 +873,8 @@ function renderQuestion() {
   if (ex) ex.remove();
   const hint = document.querySelector('.key-hint');
   hint.textContent = q.type === '填空题'
-    ? '输入答案后回车提交 · 再回车下一题'
-    : '键盘 1–6 选答 · 回车下一题';
+    ? '输入答案后点"提交答案"按钮 · 用按钮进入下一题'
+    : '点击选项作答 · 用按钮进入下一题';
   window.scrollTo(0, 0);
 }
 
@@ -987,6 +991,8 @@ function submitFill() {
   });
   judged = true;
   sessionAnswers[qid(q)] = given.join(';');
+  const fb = document.getElementById('fillSubmitBtn');
+  if (fb) { fb.disabled = true; fb.textContent = '已提交'; }
   finishJudge(ok, correct.join('；'));
 }
 
@@ -1059,16 +1065,7 @@ function goHome() {
 }
 
 /* ---------- 键盘 ---------- */
-document.addEventListener('keydown', e => {
-  if ($('quiz').classList.contains('hidden')) return;
-  if (!judged && /^[1-6]$/.test(e.key) && e.target.tagName !== 'INPUT') {
-    const idx = Number(e.key) - 1;
-    const b = document.querySelectorAll('.opt')[idx];
-    if (b && !b.disabled) choose(b.dataset.key);
-  } else if (e.key === 'Enter' && judged && e.target.tagName !== 'INPUT') {
-    next();
-  }
-});
+/* 用户要求：不使用键盘快捷键（回车提交/回车下一题已移除），全部用实体按钮操作 */
 
 renderHome();
 
